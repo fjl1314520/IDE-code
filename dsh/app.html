@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编程窗口</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --editor-bg: #ffffff;
+  --sidebar-bg: #f3f3f3;
+  --titlebar-bg: #dddddd;
+  --tab-bg: #ececec;
+  --tab-active-bg: #ffffff;
+  --border: #e0e0e0;
+  --text: #333333;
+  --muted: #6b6b6b;
+  --accent: #005fb8;
+  --accent-text: #ffffff;
+  --hover: rgba(0, 0, 0, .06);
+  --active: rgba(0, 0, 0, .09);
+  --input-bg: #ffffff;
+  --focus: #005fb8;
+  --danger: #c72e2e;
+  --ok: #1a7f37;
+  --gutter: #6e7681;
+  --folder: #c09553;
+  --statusbar-bg: #007acc;
+  --statusbar-text: #ffffff;
+  --sel: rgba(0, 120, 212, .22);
+  --shadow: 0 8px 28px rgba(0, 0, 0, .18);
+  --kw: #0000ff; --ctrl: #af00db; --str: #a31515; --com: #008000; --num: #098658; --pre: #af00db; --type: #267f99;
+  --mono: "Cascadia Mono", "Cascadia Code", "Consolas", "SFMono-Regular", "Menlo", "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1e1e1e;
+  --editor-bg: #1e1e1e;
+  --sidebar-bg: #252526;
+  --titlebar-bg: #323233;
+  --tab-bg: #2d2d2d;
+  --tab-active-bg: #1e1e1e;
+  --border: #3c3c3c;
+  --text: #cccccc;
+  --muted: #9d9d9d;
+  --accent: #0078d4;
+  --accent-text: #ffffff;
+  --hover: rgba(255, 255, 255, .07);
+  --active: rgba(255, 255, 255, .1);
+  --input-bg: #3c3c3c;
+  --focus: #007fd4;
+  --danger: #f48771;
+  --ok: #73c991;
+  --gutter: #858585;
+  --folder: #dcb67a;
+  --statusbar-bg: #007acc;
+  --statusbar-text: #ffffff;
+  --sel: rgba(38, 121, 214, .45);
+  --shadow: 0 10px 32px rgba(0, 0, 0, .5);
+  --kw: #569cd6; --ctrl: #c586c0; --str: #ce9178; --com: #6a9955; --num: #b5cea8; --pre: #c586c0; --type: #4ec9b0;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.45 var(--ui); overflow: hidden; }
+button { font: inherit; color: inherit; }
+button:focus-visible, [role="tab"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+#app { display: flex; flex-direction: column; height: 100vh; min-height: 0; }
+
+.titlebar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 36px; padding: 0 8px 0 8px; background: var(--titlebar-bg); border-bottom: 1px solid var(--border); }
+.title-left { flex: 1 1 auto; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.brand { display: grid; place-items: center; color: var(--accent); flex: none; margin-left: 4px; }
+.brand-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; flex: none; }
+.menubar { display: flex; align-items: center; gap: 0; flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.menubar::-webkit-scrollbar { display: none; }
+.menubar-btn { flex: none; height: 26px; padding: 0 7px; border: none; border-radius: 4px; background: transparent; color: var(--text); font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+.menubar-btn:hover, .menubar-btn[aria-expanded="true"] { background: var(--hover); }
+.menu-dropdown { min-width: 220px; max-height: 75vh; overflow-y: auto; }
+.menu-check { flex: none; width: 14px; color: var(--accent); font-size: 12px; }
+.menu-item-main { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.project-chip { flex: 0 1 auto; min-width: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw; }
+.title-actions { display: flex; align-items: center; gap: 2px; flex: none; }
+.icon-btn { width: 28px; height: 28px; display: grid; place-items: center; border: none; border-radius: 5px; background: transparent; cursor: pointer; color: var(--text); }
+.icon-btn:hover:not(:disabled) { background: var(--hover); }
+.icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+.icon-btn.small { width: 22px; height: 22px; }
+.text-btn { height: 26px; padding: 0 10px; border: 1px solid transparent; border-radius: 5px; background: transparent; cursor: pointer; font-size: 12.5px; white-space: nowrap; }
+.text-btn:hover { background: var(--hover); }
+.open-window-btn { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; margin-left: 2px; border: 1px solid var(--border); border-radius: 5px; background: var(--tab-bg); color: var(--text); font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+.open-window-btn:hover:not(:disabled) { background: var(--hover); }
+.open-window-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.workbench { flex: 1; display: flex; min-height: 0; min-width: 0; }
+
+.explorer { width: 230px; flex: none; display: flex; flex-direction: column; min-height: 0; background: var(--sidebar-bg); border-right: 1px solid var(--border); user-select: none; }
+.explorer-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 4px 14px; }
+.explorer-title { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.explorer-tools { display: flex; gap: 2px; }
+.root-row { flex: none; display: flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text); white-space: nowrap; overflow: hidden; }
+.root-row .tree-name { overflow: hidden; text-overflow: ellipsis; }
+.tree { flex: 1; min-height: 0; overflow: auto; padding: 0 0 12px; }
+.tree-hint { margin: 8px 14px; color: var(--muted); font-size: 12px; }
+.tree-row { display: flex; align-items: center; gap: 4px; width: 100%; height: 23px; padding: 0 8px 0 calc(6px + var(--depth, 0) * 12px); border: none; background: transparent; color: var(--text); font-size: 13px; text-align: left; cursor: pointer; white-space: nowrap; }
+.tree-row:hover { background: var(--hover); }
+.tree-row.active { background: var(--active); }
+.tree-row.loading { color: var(--muted); font-size: 12px; cursor: default; }
+.tree-row.loading:hover { background: transparent; }
+.tree-name { overflow: hidden; text-overflow: ellipsis; }
+.chev { width: 16px; height: 16px; flex: none; display: grid; place-items: center; color: var(--muted); transition: transform .12s ease; }
+.chev.open { transform: rotate(90deg); }
+.folder-icon { width: 16px; height: 16px; flex: none; display: grid; place-items: center; color: var(--folder); }
+.file-icon { width: 16px; height: 16px; flex: none; display: inline-grid; place-items: center; border-radius: 3px; font: 700 8.5px/1 var(--ui); letter-spacing: -.02em; color: #fff; }
+.file-icon.wide { font-size: 7px; }
+
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+
+.tabbar { flex: none; display: flex; align-items: stretch; min-height: 35px; background: var(--tab-bg); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.tabbar:empty { display: none; }
+.tab { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 35px; min-width: 0; max-width: 220px; padding: 0 6px 0 10px; background: var(--tab-bg); border-right: 1px solid var(--border); border-top: 1px solid transparent; color: var(--muted); font-size: 13px; white-space: nowrap; cursor: pointer; }
+.tab.active { background: var(--tab-active-bg); color: var(--text); border-top-color: var(--accent); }
+.tab-label { overflow: hidden; text-overflow: ellipsis; }
+.tab-close { flex: none; width: 18px; height: 18px; display: grid; place-items: center; border: none; border-radius: 4px; background: transparent; color: inherit; cursor: pointer; }
+.tab-close:hover { background: var(--active); }
+.tab .dirty-dot { display: none; flex: none; width: 8px; height: 8px; margin: 0 5px; border-radius: 50%; background: var(--text); }
+.tab.dirty .dirty-dot { display: block; }
+.tab.dirty .tab-close { display: none; }
+.tab.dirty:hover .dirty-dot { display: none; }
+.tab.dirty:hover .tab-close { display: grid; }
+
+.breadcrumb { flex: none; display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px 0 14px; background: var(--editor-bg); border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+.breadcrumb-path { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; }
+.breadcrumb-path .crumb { overflow: hidden; text-overflow: ellipsis; }
+.breadcrumb-path .crumb:last-child { color: var(--text); }
+.crumb-sep { flex: none; opacity: .7; }
+.editor-actions { flex: none; display: flex; gap: 4px; }
+
+.btn { min-height: 28px; padding: 4px 11px; border: 1px solid var(--border); border-radius: 5px; background: transparent; color: var(--text); font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+.btn:hover:not(:disabled) { background: var(--hover); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.btn.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+.btn.danger { border-color: var(--danger); color: var(--danger); }
+.btn.small { min-height: 22px; padding: 1px 8px; font-size: 12px; }
+
+.editor-wrap { position: relative; flex: 1; min-height: 0; min-width: 0; background: var(--editor-bg); overflow: hidden; }
+.find-bar { position: absolute; top: 8px; right: 14px; z-index: 12; display: flex; flex-direction: column; gap: 4px; width: min(340px, calc(100% - 28px)); padding: 5px; background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 7px; box-shadow: var(--shadow); }
+.find-row { display: flex; align-items: center; gap: 4px; }
+.find-input { flex: 1; min-width: 0; height: 24px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--input-bg); color: var(--text); font: 12px var(--mono); }
+.find-input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+.find-count { flex: none; min-width: 44px; text-align: center; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.welcome { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; overflow: auto; background: var(--editor-bg); }
+.welcome-inner { max-width: 460px; text-align: center; }
+.welcome-inner h2 { margin: 0 0 8px; font-size: 21px; font-weight: 400; }
+.welcome-inner p { margin: 0 0 14px; color: var(--muted); line-height: 1.6; word-break: break-word; }
+.welcome-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+.editor { display: flex; height: 100%; min-height: 0; min-width: 0; background: var(--editor-bg); }
+.editor:focus-within { box-shadow: inset 0 0 0 1px var(--focus); }
+.gutter { flex: none; overflow: hidden; padding: 10px 10px 10px 12px; text-align: right; white-space: pre; user-select: none; pointer-events: none; font: 13px/20px var(--mono); color: var(--gutter); }
+.code-scroll { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+.code-view { position: absolute; inset: 0; margin: 0; padding: 10px 14px; overflow: hidden; white-space: pre; tab-size: 2; pointer-events: none; font: 13px/20px var(--mono); color: var(--text); }
+.code-view code { font: inherit; }
+.code-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 10px 14px; border: none; outline: none; resize: none; background: transparent; color: transparent; caret-color: var(--text); white-space: pre; overflow: auto; tab-size: 2; font: 13px/20px var(--mono); }
+.code-input::selection { background: var(--sel); color: transparent; }
+.tok-kw { color: var(--kw); }
+.tok-ctrl { color: var(--ctrl); }
+.tok-str { color: var(--str); }
+.tok-com { color: var(--com); }
+.tok-num { color: var(--num); }
+.tok-pre { color: var(--pre); }
+.tok-type { color: var(--type); }
+
+.chat-panel { position: relative; flex: none; display: flex; flex-direction: column; width: var(--chat-width, clamp(230px, 32vw, 380px)); min-width: 200px; max-width: 65vw; min-height: 0; background: var(--sidebar-bg); border-left: 1px solid var(--border); }
+.chat-panel.collapsed { width: 34px; min-width: 34px; }
+.chat-resizer { position: absolute; top: 0; bottom: 0; left: -3px; width: 6px; cursor: col-resize; z-index: 5; }
+.chat-resizer:hover, .chat-resizer.dragging { background: rgba(0, 122, 212, .45); }
+.chat-panel.collapsed .chat-resizer,
+.chat-panel.collapsed .chat-title,
+.chat-panel.collapsed .chat-toolbar,
+.chat-panel.collapsed .chat-body,
+.chat-panel.collapsed #chatSettingsBtn { display: none; }
+.chat-head { flex: none; display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 8px 2px 8px; }
+.chat-panel.collapsed .chat-head { justify-content: center; padding: 4px 0; }
+.ai-toggle { display: inline-flex; align-items: center; gap: 2px; flex: none; padding: 3px 4px; border: none; border-radius: 4px; background: transparent; color: var(--text); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+.ai-toggle:hover { background: var(--hover); }
+.ai-toggle .chev { color: var(--text); }
+.ai-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.chat-panel.collapsed .ai-toggle { padding: 4px 2px; }
+.chat-panel.collapsed .ai-toggle-label { display: none; }
+.chat-title { flex: 1 1 auto; min-width: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-toolbar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; padding: 0 8px 6px; border-bottom: 1px solid var(--border); }
+.chat-btn { height: 24px; padding: 0 8px; font-size: 12px; }
+.model-select { flex: 1 1 90px; min-width: 0; height: 24px; padding: 0 4px; font: 12px var(--ui); color: var(--text); background: var(--input-bg); border: 1px solid var(--border); border-radius: 5px; }
+.model-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.chat-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px 10px 10px; }
+.chat-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 8px 10px; background: var(--editor-bg); border: 1px solid var(--border); border-radius: 8px; }
+.chat-changes { flex: none; display: flex; flex-direction: column; gap: 6px; max-height: 42%; overflow-y: auto; padding: 6px 8px; background: var(--editor-bg); border: 1px solid var(--border); border-radius: 8px; }
+.changes-title { font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
+.change-card { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; }
+.change-info { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0; font-size: 12px; }
+.change-badge { flex: none; padding: 0 5px; border-radius: 3px; font-size: 10.5px; line-height: 17px; color: var(--accent-text); background: var(--accent); }
+.change-badge.create { background: var(--ok); }
+.change-path { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 12px; }
+.change-stat { flex: none; font-size: 11px; white-space: nowrap; }
+.stat-add { color: var(--ok); }
+.stat-del { color: var(--danger); }
+.change-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.change-diff summary { cursor: pointer; font-size: 11.5px; color: var(--muted); user-select: none; }
+.diff-view { margin-top: 4px; max-height: 200px; overflow: auto; border: 1px solid var(--border); border-radius: 5px; background: var(--editor-bg); font: 11.5px/1.55 var(--mono); }
+.diff-line { display: flex; gap: 4px; padding: 0 6px; min-width: max-content; white-space: pre; }
+.diff-line.add { background: rgba(46, 160, 67, .16); }
+.diff-line.del { background: rgba(248, 81, 73, .16); }
+.diff-line.skip { color: var(--muted); font-style: italic; background: var(--hover); }
+.diff-sign { flex: none; width: 9px; color: var(--muted); user-select: none; }
+.diff-line.add .diff-sign { color: var(--ok); }
+.diff-line.del .diff-sign { color: var(--danger); }
+.diff-text { white-space: pre; }
+.chat-empty { margin: auto; color: var(--muted); font-size: 12.5px; text-align: center; line-height: 1.7; padding: 10px; white-space: pre-line; }
+.msg { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.msg-head { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); font-weight: 600; }
+.msg-user .msg-bubble { align-self: flex-end; max-width: 88%; background: var(--accent); color: var(--accent-text); padding: 7px 10px; border-radius: 9px 9px 2px 9px; white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.55; }
+.msg-context { align-self: flex-end; max-width: 88%; font-size: 11px; color: var(--muted); text-align: right; word-break: break-word; }
+.msg-assistant .msg-bubble { background: var(--bg); border: 1px solid var(--border); border-radius: 9px 9px 9px 2px; padding: 8px 11px; font-size: 13px; line-height: 1.6; word-break: break-word; }
+.md-text { white-space: pre-wrap; }
+.md-text code { font: 12px var(--mono); background: var(--hover); padding: 1px 4px; border-radius: 3px; }
+.md-code { margin: 6px 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--sidebar-bg); }
+.md-code-head { display: flex; align-items: center; justify-content: space-between; padding: 3px 8px; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--border); user-select: none; }
+.md-code pre { margin: 0; padding: 8px 10px; overflow-x: auto; font: 12px/1.55 var(--mono); white-space: pre; }
+.msg-reasoning { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.msg-reasoning summary { cursor: pointer; user-select: none; }
+.reasoning-body { white-space: pre-wrap; margin-top: 4px; padding-left: 8px; border-left: 2px solid var(--border); }
+.msg-tools { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+.msg-tool { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); }
+.msg-tool[data-ok="false"] { color: var(--danger); }
+.msg-tool[data-running="true"] { color: var(--accent); }
+.msg-note { font-size: 11.5px; color: var(--muted); }
+.msg-note.error { color: var(--danger); }
+.typing::after { content: "▋"; margin-left: 2px; opacity: .7; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.chat-composer { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 6px 10px 8px; background: var(--editor-bg); border: 1px solid var(--border); border-radius: 8px; }
+.chat-composer:focus-within { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+.composer-context { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 18px; font-size: 11.5px; color: var(--muted); }
+.ctx-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 22px; padding: 0 8px; border: 1px solid var(--border); border-radius: 11px; background: transparent; color: var(--muted); font-size: 11.5px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctx-chip:hover { background: var(--hover); }
+.ctx-chip[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: rgba(0, 120, 212, .12); }
+.chat-input { width: 100%; min-height: 40px; max-height: 120px; resize: vertical; padding: 4px 2px; border: none; outline: none; background: transparent; color: var(--text); font: 13px/1.55 var(--ui); }
+.chat-input::placeholder { color: var(--muted); }
+.composer-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.composer-hint { flex: 1; min-width: 0; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.key-hint { font-weight: 400; color: var(--muted); }
+.key-row { display: flex; align-items: center; gap: 6px; }
+.key-row .text-input { flex: 1; min-width: 0; }
+.link-btn { border: none; background: transparent; color: var(--accent); cursor: pointer; font-size: 12px; padding: 2px 4px; text-decoration: underline; white-space: nowrap; }
+.chat-history-dialog { width: min(520px, 100%); }
+.chat-history-list { display: flex; flex-direction: column; gap: 4px; min-height: 120px; max-height: 320px; overflow: auto; padding: 4px; background: var(--editor-bg); border: 1px solid var(--border); border-radius: 6px; }
+.chat-history-list .folder-hint { margin: 10px 8px; color: var(--muted); font-size: 12px; }
+.history-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 5px; }
+.history-row:hover { background: var(--hover); }
+.history-open { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0; border: none; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
+.history-title { max-width: 100%; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-meta { font-size: 11.5px; color: var(--muted); }
+.history-del { flex: none; }
+
+.statusbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 24px; padding: 0 10px; background: var(--statusbar-bg); color: var(--statusbar-text); font-size: 12px; white-space: nowrap; overflow: hidden; }
+#statusLeft { overflow: hidden; text-overflow: ellipsis; }
+.status-right { display: flex; gap: 14px; flex: none; }
+.status-right span:empty { display: none; }
+
+.dialog-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, .45); }
+.dialog { width: min(460px, 100%); display: flex; flex-direction: column; gap: 8px; padding: 18px 18px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); }
+.dialog h2 { margin: 0; font-size: 16px; font-weight: 600; word-break: break-word; }
+.dialog-hint { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; word-break: break-word; white-space: pre-line; }
+.field-label { margin-top: 4px; font-size: 12px; color: var(--muted); }
+.text-input { width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 5px; background: var(--input-bg); color: var(--text); font: 13px var(--mono); }
+.text-input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+.dialog-error { margin: 0; min-height: 16px; color: var(--danger); font-size: 12px; word-break: break-word; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.folder-dialog { width: min(520px, 100%); }
+.folder-form { display: flex; flex-direction: column; gap: 2px; }
+.folder-path-row { display: flex; gap: 6px; }
+.folder-path-row .text-input { flex: 1; min-width: 0; }
+.folder-list { display: flex; flex-direction: column; min-height: 150px; max-height: 260px; overflow: auto; padding: 4px; background: var(--editor-bg); border: 1px solid var(--border); border-radius: 6px; }
+.folder-list.disabled { pointer-events: none; opacity: .55; }
+.folder-row { display: flex; align-items: center; gap: 6px; flex: none; width: 100%; padding: 5px 8px; border: none; border-radius: 4px; background: transparent; color: var(--text); font-size: 13px; text-align: left; white-space: nowrap; cursor: pointer; }
+.folder-row:hover { background: var(--hover); }
+.folder-row.parent { color: var(--muted); }
+.folder-row.root-link { color: var(--text); box-shadow: 0 1px 0 var(--border); margin-bottom: 4px; }
+.folder-native { margin-right: auto; }
+.folder-name { overflow: hidden; text-overflow: ellipsis; }
+.folder-hint { margin: 10px 8px; color: var(--muted); font-size: 12px; }
+
+.toasts { position: fixed; right: 16px; bottom: 34px; z-index: 40; display: flex; flex-direction: column; gap: 8px; max-width: min(360px, calc(100vw - 32px)); pointer-events: none; }
+.toast { padding: 9px 12px; background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; box-shadow: var(--shadow); font-size: 12.5px; word-break: break-word; }
+.toast.error { border-left-color: var(--danger); }
+
+.context-menu { position: fixed; z-index: 60; min-width: 196px; max-width: 300px; padding: 4px; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; box-shadow: var(--shadow); }
+.context-menu-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 5px 9px; border: none; border-radius: 4px; background: transparent; color: var(--text); font-size: 12.5px; text-align: left; white-space: nowrap; cursor: pointer; }
+.context-menu-item:hover:not(:disabled) { background: var(--hover); }
+.context-menu-item:disabled { opacity: .45; cursor: not-allowed; }
+.context-menu-item.danger { color: var(--danger); }
+.context-menu-key { flex: none; color: var(--muted); font-size: 11px; }
+.context-menu-sep { height: 1px; margin: 4px 6px; background: var(--border); }
+
+@media (max-width: 900px) {
+  .brand-name { display: none; }
+}
+@media (max-width: 640px) {
+  .explorer { width: 190px; }
+  .project-chip { max-width: 20vw; }
+}
+@media (max-width: 460px) {
+  .brand-name { display: none; }
+  .open-window-btn .label { display: none; }
+  .open-window-btn { padding: 0 6px; }
+  .explorer { width: 150px; }
+  .chat-panel { min-width: 180px; }
+  .chat-title { display: none; }
+  .status-right { gap: 8px; }
+  .status-right .optional { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <div class="title-left">
+      <span class="brand" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>
+      <nav class="menubar" id="menuBar" role="menubar" aria-label="主菜单"></nav>
+      <span class="brand-name">编程窗口</span>
+      <span class="project-chip" id="projectChip">未打开文件夹</span>
+    </div>
+    <div class="title-actions">
+      <button type="button" class="icon-btn" id="toggleExplorer" title="切换资源管理器" aria-label="切换资源管理器" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M6 2.5v11"/></svg></button>
+      <button type="button" class="text-btn" id="changeFolder" title="打开其他工程文件夹">打开文件夹</button>
+      <button type="button" class="icon-btn" id="refreshAll" title="刷新文件树和未修改的文件" aria-label="刷新"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 8a5.2 5.2 0 1 1-1.52-3.68"/><path d="M13.2 2.6v2.9h-2.9"/></svg></button>
+      <button type="button" class="open-window-btn" id="openIndependent" title="在独立窗口中打开编程窗口" hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3"/><path d="M9 3h4v4M13 3l-5.5 5.5"/></svg><span class="label">独立窗口</span></button>
+    </div>
+  </header>
+
+  <div class="workbench">
+    <aside class="explorer" id="explorer" aria-label="资源管理器">
+      <div class="explorer-head">
+        <span class="explorer-title">资源管理器</span>
+        <div class="explorer-tools">
+          <button type="button" class="icon-btn small" id="newFileBtn" title="新建文件" aria-label="新建文件"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button>
+          <button type="button" class="icon-btn small" id="refreshTreeBtn" title="刷新文件树" aria-label="刷新文件树"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 8a5.2 5.2 0 1 1-1.52-3.68"/><path d="M13.2 2.6v2.9h-2.9"/></svg></button>
+        </div>
+      </div>
+      <div class="root-row" id="projectRoot" title=""><span class="tree-name" id="projectName">未打开文件夹</span></div>
+      <nav class="tree" id="fileTree" aria-label="工程文件树"></nav>
+    </aside>
+
+    <section class="main">
+      <div class="tabbar" id="tabbar" role="tablist" aria-label="打开的文件"></div>
+      <div class="breadcrumb" id="breadcrumb" hidden>
+        <div class="breadcrumb-path" id="breadcrumbPath"></div>
+        <div class="editor-actions">
+          <button type="button" class="btn small" id="undoBtn" title="撤销上一步修改 (Ctrl+Z)" disabled>撤销</button>
+          <button type="button" class="btn small" id="reloadBtn" title="从磁盘重新加载当前文件">重新加载</button>
+          <button type="button" class="btn small" id="saveBtn" title="保存 (Ctrl+S)">保存</button>
+        </div>
+      </div>
+      <div class="editor-wrap">
+        <div class="welcome" id="welcome">
+          <div class="welcome-inner">
+            <h2>编程窗口</h2>
+            <p id="welcomeText">正在连接 Qoder…</p>
+            <div class="welcome-actions" id="welcomeActions"></div>
+          </div>
+        </div>
+        <div class="editor" id="editor" hidden>
+          <div class="gutter" id="gutter" aria-hidden="true"></div>
+          <div class="code-scroll">
+            <pre class="code-view" id="codeView" aria-hidden="true"><code id="codeHighlight"></code></pre>
+            <textarea id="codeInput" class="code-input" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="代码编辑器"></textarea>
+          </div>
+        </div>
+        <div class="find-bar" id="findBar" role="search" aria-label="查找和替换" hidden>
+          <div class="find-row">
+            <input type="text" id="findInput" class="find-input" placeholder="查找" spellcheck="false" autocomplete="off" aria-label="查找">
+            <span class="find-count" id="findCount" aria-live="polite"></span>
+            <button type="button" class="icon-btn small" id="findPrev" title="上一个匹配 (Shift+F3)" aria-label="上一个匹配">↑</button>
+            <button type="button" class="icon-btn small" id="findNext" title="下一个匹配 (F3)" aria-label="下一个匹配">↓</button>
+            <button type="button" class="icon-btn small" id="findToggleReplace" title="显示或隐藏替换" aria-label="显示或隐藏替换" aria-pressed="false">⇄</button>
+            <button type="button" class="icon-btn small" id="findClose" title="关闭 (Esc)" aria-label="关闭查找">✕</button>
+          </div>
+          <div class="find-row" id="replaceRow" hidden>
+            <input type="text" id="replaceInput" class="find-input" placeholder="替换为" spellcheck="false" autocomplete="off" aria-label="替换为">
+            <button type="button" class="btn small" id="replaceOne" title="替换当前匹配">替换</button>
+            <button type="button" class="btn small" id="replaceAll" title="替换全部匹配">全部替换</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="chat-panel" id="chatPanel" aria-label="AI 对话">
+      <div class="chat-resizer" id="chatResizer" title="拖动调整对话面板宽度" aria-hidden="true"></div>
+      <div class="chat-head">
+        <button type="button" class="ai-toggle" id="chatToggle" aria-expanded="true" aria-controls="chatBody" title="折叠或展开 AI 对话">
+          <span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></span>
+          <span class="ai-toggle-label">AI 对话</span>
+        </button>
+        <span class="chat-title" id="chatTitle"></span>
+        <button type="button" class="icon-btn small" id="chatSettingsBtn" title="模型与 API 设置" aria-label="模型与 API 设置"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg></button>
+      </div>
+      <div class="chat-toolbar">
+        <button type="button" class="text-btn chat-btn" id="chatNewBtn" title="开始一个新对话">新对话</button>
+        <button type="button" class="text-btn chat-btn" id="chatHistoryBtn" title="查看当前工程的历史对话">历史</button>
+        <label class="sr-only" for="chatModelSelect">模型</label>
+        <select id="chatModelSelect" class="model-select" title="选择模型"></select>
+      </div>
+      <div class="chat-body" id="chatBody">
+        <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-label="对话记录"></div>
+        <div class="chat-changes" id="chatChanges" hidden aria-label="AI 修改待确认"></div>
+        <div class="chat-composer">
+          <div class="composer-context" id="composerContext"></div>
+          <textarea id="chatInput" class="chat-input" rows="2" placeholder="输入消息，Enter 发送，Shift+Enter 换行…" aria-label="输入消息"></textarea>
+          <div class="composer-bar">
+            <span class="composer-hint" id="chatHint"></span>
+            <button type="button" class="btn primary" id="chatSend">发送</button>
+            <button type="button" class="btn danger" id="chatStop" hidden>停止</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="statusbar">
+    <span id="statusLeft">正在连接…</span>
+    <span class="status-right">
+      <span id="statusPos"></span>
+      <span id="statusEol" class="optional"></span>
+      <span id="statusLang"></span>
+      <span class="optional">UTF-8</span>
+      <span class="optional">空格: 2</span>
+    </span>
+  </footer>
+</div>
+
+<div class="dialog-backdrop" id="promptBackdrop" hidden>
+  <form class="dialog" id="promptForm" role="dialog" aria-modal="true" aria-labelledby="promptTitle">
+    <h2 id="promptTitle"></h2>
+    <p class="dialog-hint" id="promptHint"></p>
+    <label class="field-label" id="promptLabel" for="promptInput"></label>
+    <input class="text-input" id="promptInput" type="text" spellcheck="false" autocomplete="off">
+    <p class="dialog-error" id="promptError" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="promptCancel">取消</button>
+      <button type="submit" class="btn primary" id="promptOk">确定</button>
+    </div>
+  </form>
+</div>
+
+<div class="dialog-backdrop" id="folderBackdrop" hidden>
+  <div class="dialog folder-dialog" role="dialog" aria-modal="true" aria-labelledby="folderTitle">
+    <h2 id="folderTitle">打开工程文件夹</h2>
+    <p class="dialog-hint">点击文件夹进入下一级，或直接输入工程文件夹的绝对路径。切换文件夹会关闭当前所有文件标签。</p>
+    <form class="folder-form" id="folderForm">
+      <label class="field-label" for="folderPathInput">文件夹路径</label>
+      <div class="folder-path-row">
+        <input class="text-input" id="folderPathInput" type="text" spellcheck="false" autocomplete="off" placeholder="例如 D:\projects\demo">
+        <button type="submit" class="btn" id="folderGo">转到</button>
+      </div>
+    </form>
+    <div class="folder-list" id="folderList" aria-label="文件夹列表"></div>
+    <p class="dialog-error" id="folderError" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn folder-native" id="folderNative" title="打开系统自带的文件夹选择窗口，可直接访问本机所有磁盘">浏览磁盘…</button>
+      <button type="button" class="btn" id="folderCancel">取消</button>
+      <button type="button" class="btn primary" id="folderChoose">打开此文件夹</button>
+    </div>
+  </div>
+</div>
+
+<div class="dialog-backdrop" id="chatSettingsBackdrop" hidden>
+  <form class="dialog chat-settings-dialog" id="chatSettingsForm" role="dialog" aria-modal="true" aria-labelledby="chatSettingsTitle">
+    <h2 id="chatSettingsTitle">模型服务设置</h2>
+    <p class="dialog-hint">使用 OpenAI 兼容的 /chat/completions 接口（OpenAI、通义千问、Kimi、DeepSeek、OpenRouter、本地 Ollama 等）。设置仅保存在本机，API Key 不会写入插件文件。</p>
+    <label class="field-label" for="chatBaseUrlInput">Base URL</label>
+    <input class="text-input" id="chatBaseUrlInput" type="text" spellcheck="false" autocomplete="off" placeholder="https://api.openai.com/v1">
+    <label class="field-label" for="chatApiKeyInput">API Key <span class="key-hint" id="chatKeyHint"></span></label>
+    <div class="key-row">
+      <input class="text-input" id="chatApiKeyInput" type="password" spellcheck="false" autocomplete="off" placeholder="sk-…（留空表示不修改已保存的 Key；本地服务可留空）">
+      <button type="button" class="link-btn" id="chatClearKey" hidden>清除已保存的 Key</button>
+    </div>
+    <label class="field-label" for="chatModelInput">默认模型</label>
+    <input class="text-input" id="chatModelInput" type="text" spellcheck="false" autocomplete="off" placeholder="例如 gpt-4o-mini">
+    <p class="dialog-error" id="chatSettingsError" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="chatSettingsCancel">取消</button>
+      <button type="submit" class="btn primary" id="chatSettingsSave">保存并测试连接</button>
+    </div>
+  </form>
+</div>
+
+<div class="dialog-backdrop" id="chatHistoryBackdrop" hidden>
+  <div class="dialog chat-history-dialog" role="dialog" aria-modal="true" aria-labelledby="chatHistoryTitle">
+    <h2 id="chatHistoryTitle">对话历史</h2>
+    <p class="dialog-hint">当前工程下保存的 AI 对话，点击可载入继续对话。</p>
+    <div class="chat-history-list" id="chatHistoryList"></div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="chatHistoryClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="dialog-backdrop" id="modalBackdrop" hidden>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle"></h2>
+    <p class="dialog-hint" id="modalText"></p>
+    <div class="dialog-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div class="context-menu" id="treeMenu" role="menu" aria-label="资源管理器操作菜单" hidden></div>
+<div class="context-menu menu-dropdown" id="menuDropdown" role="menu" aria-label="菜单" hidden></div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>/* APP_SCRIPT */</script>
+</body>
+</html>

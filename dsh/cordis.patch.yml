@@ -1,0 +1,7 @@
+# dsh-code-window — DeepSeek Harness 组合包补丁
+# 启动本地编程窗口服务，并在 Web/桌面端会话标题栏加入「编程窗口」入口。
+- insert:
+    - id: code-window-dsh
+      name: dsh-code-window
+      config:
+        port: 39173

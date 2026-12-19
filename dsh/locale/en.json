@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Code Window",
+    "description": "Opens a VS Code-style coding window inside DeepSeek Harness for browsing and editing project files, with a built-in AI chat over any OpenAI-compatible API and user-confirmed code changes."
+  }
+}

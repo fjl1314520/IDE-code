@@ -7,6 +7,8 @@
 - **会话侧边栏入口**：在打开工程文件夹的会话右侧边栏打开，自动定位当前会话的工程目录。
 - **全局独立窗口入口**：从左侧「更多」菜单打开，占据主区域全页独立显示（不绑定会话），通过内置文件夹选择对话框打开或恢复工程目录。
 
+同时提供 **DeepSeek Harness（dsh）版本**（[`dsh/`](dsh/README.md)）：作为 `dsh-code-window` 组合包安装后，在 DSH 侧边栏新增「编程窗口」入口，主区域或新窗口打开同一套编程界面，模型设置与对话历史与 Qoder 版共用本机数据。
+
 ## 功能
 
 - **顶部菜单栏**（左上角，VS Code 风格）：`文件(F)`（新建文件/文件夹、打开文件夹、保存、全部保存、自动保存开关、关闭编辑器/文件夹/窗口）、`编辑(E)`（撤销/恢复、剪切/复制/粘贴、当前文件查找/替换、切换行/块注释）、`选择(S)`（全选、向上/向下复制行、向上/向下移动行）、`查看(V)`（切换资源管理器与 AI 对话面板、刷新文件树/文件）、`转到(G)`（转到文件…、转到行…、上下一个编辑器）、`帮助(H)`（模型与 API 设置…、键盘快捷键、关于编程窗口）；支持快捷键：`Ctrl+S` 保存、`Ctrl+K S` 全部保存、`Ctrl+Z` / `Ctrl+Y` 撤销重做、`Ctrl+F` / `Ctrl+H` 查找替换、`F3` / `Shift+F3` 下一/上一匹配、`Ctrl+G` 转到行、`Ctrl+/` 切换行注释、`Shift+Alt+A` 切换块注释、`Shift+Alt+↑/↓` 复制行、`Alt+↑/↓` 移动行、`Ctrl+K Ctrl+O` 打开文件夹、`Ctrl+K Ctrl+F` 关闭文件夹。
@@ -57,6 +59,7 @@
 
 - `.qoder-plugin/plugin.json`：插件清单。
 - `.mcp.json`：本地 stdio MCP Server，使用 Qoder 内置 Node.js 运行时（`${QODER_NODE_RUNTIME}`）。
+- `dsh/`：DeepSeek Harness 组合包（`dsh-code-window`）：`index.js` 宿主插件启动本地 HTTP 服务并调用 `server.mjs`，`client.js` 在 DSH 侧边栏注册「编程窗口」面板，`cordis.patch.yml` 声明组合包补丁；包含与 Qoder 版同步的 `app.js`、`app.html`、`server.mjs` 副本。
 - `server.mjs`：MCP Server，提供以下仅页面可见的工具：
   - `open_code_window`（侧边栏 `thread` 入口）、`open_code_window_global`（全局 `global` 入口，支持深链路由 `/open/<base64url 工程路径>`）；
   - `browse_folders`（目录浏览）、`pick_folder`（Windows 系统文件夹选择窗口）、`list_directory`、`read_file`、`write_file`（etag 冲突检测）；

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "编程窗口",
+    "description": "在 DeepSeek Harness 中打开 VS Code 风格编程窗口，浏览、编辑工程文件，并内置接入第三方 OpenAI 兼容 API 的 AI 对话与代码修改确认。"
+  }
+}
