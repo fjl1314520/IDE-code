@@ -1,6 +1,6 @@
 {
   "name": "dsh-code-window",
-  "version": "0.1.0",
+  "version": "0.9.1",
   "description": "编程窗口（code-window）：在 DeepSeek Harness 中打开 VS Code 风格编程窗口，浏览、编辑工程文件，并内置接入第三方 OpenAI 兼容 API 的 AI 对话与代码修改确认。",
   "type": "module",
   "main": "index.js",

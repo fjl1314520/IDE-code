@@ -7,7 +7,13 @@
 - **会话侧边栏入口**：在打开工程文件夹的会话右侧边栏打开，自动定位当前会话的工程目录。
 - **全局独立窗口入口**：从左侧「更多」菜单打开，占据主区域全页独立显示（不绑定会话），通过内置文件夹选择对话框打开或恢复工程目录。
 
-同时提供 **DeepSeek Harness（dsh）版本**（[`dsh/`](dsh/README.md)）：作为 `dsh-code-window` 组合包安装后，在 DSH 侧边栏新增「编程窗口」入口，主区域或新窗口打开同一套编程界面，模型设置与对话历史与 Qoder 版共用本机数据。
+同时提供 **DeepSeek Harness（dsh）版本**（[`dsh/`](dsh/README.md)）：仓库根目录即 DSH 组合包 `dsh-code-window`，安装后在 DSH 侧边栏新增「编程窗口」入口，主区域或新窗口打开同一套编程界面，模型设置与对话历史与 Qoder 版共用本机数据。
+
+```sh
+dsh plugin --profile desktop add github:fjl1314520/IDE-code
+```
+
+安装后重启 DeepSeek Harness，在左侧栏点击「编程窗口」即可使用。详细说明见 [`dsh/README.md`](dsh/README.md)。
 
 ## 功能
 

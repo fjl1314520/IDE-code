@@ -11,25 +11,27 @@
 
 ## 安装到 DSH
 
-### 方式一：从本地目录（开发 / 本机）
+### 方式一：直接从 GitHub 安装（推荐）
+
+仓库根目录本身即为可安装的 DSH 组合包（`dsh-code-window`）：
 
 ```sh
-dsh plugin --profile desktop add <code-window 仓库目录>/dsh
+dsh plugin --profile desktop add github:fjl1314520/IDE-code
 ```
 
-### 方式二：从 tarball（推荐分发）
+Web 版使用 `--profile web`。
+
+### 方式二：从 tarball
 
 ```sh
-npm pack            # 在 dsh 目录执行，生成 dsh-code-window-0.1.0.tgz
-dsh plugin --profile desktop add ./dsh-code-window-0.1.0.tgz
+npm pack            # 在仓库根目录或本目录执行
+dsh plugin --profile desktop add ./dsh-code-window-0.9.1.tgz
 ```
 
-### 方式三：从 Git 仓库（需 DSH 支持子目录或单独发布）
-
-将本目录作为独立仓库发布后：
+### 方式三：从本地目录（开发 / 本机）
 
 ```sh
-dsh plugin --profile desktop add github:<you>/dsh-code-window
+dsh plugin --profile desktop add <code-window 仓库目录>
 ```
 
 安装后**重启 DeepSeek Harness**，左侧栏出现「编程窗口」入口。卸载：

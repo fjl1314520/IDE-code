@@ -1,11 +1,50 @@
 {
-  "name": "code-window",
+  "name": "dsh-code-window",
   "version": "0.9.1",
-  "private": true,
+  "description": "编程窗口（code-window）：在 DeepSeek Harness 与 Qoder 中提供 VS Code 风格编程窗口，浏览、编辑工程文件，并内置接入第三方 OpenAI 兼容 API 的 AI 对话与代码修改确认。",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "main": "dsh/index.js",
+  "icon": "./dsh/icon.svg",
+  "exports": {
+    ".": "./dsh/index.js",
+    "./client": "./dsh/client.js",
+    "./locale/*.json": "./dsh/locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dsh",
+    "app.js",
+    "app.html",
+    "server.mjs",
+    "README.md",
+    "package.json",
+    ".mcp.json",
+    ".qoder-plugin"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.3.0-rc.1 <0.4.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./dsh/cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "keywords": [
+    "qoder-plugin",
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "coding",
+    "editor",
+    "mcp-app"
+  ],
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --check app.js"
+    "check": "node --check server.mjs && node --check app.js && node --check dsh/index.js && node --check dsh/client.js"
   }
 }
