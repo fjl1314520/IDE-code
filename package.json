@@ -1,0 +1,11 @@
+{
+  "name": "code-window",
+  "version": "0.9.1",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs && node --check app.js"
+  }
+}

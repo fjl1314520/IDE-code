@@ -1,0 +1,8 @@
+{
+  "name": "code-window",
+  "displayName": "编程窗口",
+  "version": "0.9.1",
+  "description": "面向开发者的 VS Code 风格编程窗口：可在会话侧边栏或全局独立窗口打开，浏览、编辑工程文件，并内置接入第三方 OpenAI 兼容 API 的完整 AI 对话（历史、流式回复、模型选择、工具读写代码）。",
+  "author": { "name": "Qoder" },
+  "keywords": ["qoder-plugin", "coding", "editor", "mcp-app"]
+}
